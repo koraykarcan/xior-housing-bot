@@ -28,7 +28,7 @@ Contributions, bug reports, and documentation improvements are welcome!
 
 - Keep changes focused and well-tested.
 - Ensure `ruff check .` and `pytest` pass cleanly before opening a PR.
-- Update `README.md` if you add or change CLI commands, config keys, or user-facing behavior.
+- Update `README.md` or `docs/GUIDE.md` if you add or change CLI commands, config keys, or user-facing behavior.
 
 ## Release Builds
 
