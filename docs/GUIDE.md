@@ -197,3 +197,7 @@ See [SECURITY.md](../SECURITY.md) for vulnerability reporting.
 | **"The portal opened another residence"** | Xior redirected your account to a different residence than the one you configured. `xiorbot` reports an error instead of showing you the wrong rooms. |
 | **Chrome fails to start** | Ensure Google Chrome is installed and up to date. On Linux servers without a desktop, an X display (e.g. `xvfb-run`) is required for Chrome. |
 | **Telegram `429 Too Many Requests`** | Handled automatically — `xiorbot` honours Telegram's `retry_after` header before retrying. |
+
+---
+
+The header photo in the README is AI-generated.
