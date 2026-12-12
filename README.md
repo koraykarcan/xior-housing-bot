@@ -1,4 +1,4 @@
-<img src="docs/images/header.jpg" alt="A hand with a pen next to the one blank name strip on a doorbell panel" width="100%">
+<img src="docs/images/banner.png" alt="Xior Housing Bot (Beta): sends you a Telegram message when a room opens up" width="100%">
 
 # Xior Housing Bot (Beta)
 
