@@ -1,0 +1,21 @@
+{
+  "telegram_token": "123456789:replace-me",
+  "admin_chat_id": "123456789",
+  "users": [
+    {
+      "id": "987654321",
+      "name": "Roommate"
+    }
+  ],
+  "email": "student@example.com",
+  "password": "replace-with-a-unique-password",
+  "properties": [
+    {
+      "name": "My Xior Residence",
+      "url": "https://example-xiorstudenthousing.securerc.co.uk/onlineleasing/example-residence/guestlogin.aspx"
+    }
+  ],
+  "check_interval": 300,
+  "offscreen": true,
+  "debug_snapshots": false
+}

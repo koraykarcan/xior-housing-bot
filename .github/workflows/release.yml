@@ -1,0 +1,105 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Verify tests and lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,gui]"
+
+      - name: Lint and test
+        run: |
+          ruff check .
+          pytest -v
+
+  build-windows:
+    name: Build Windows executable
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --require-hashes -r requirements-release.txt
+          python -m pip install --no-deps --no-build-isolation -e .
+
+      - name: Build with PyInstaller
+        run: pyinstaller --clean --noconfirm xiorbot.spec
+
+      - name: Smoke-test Windows executable
+        shell: pwsh
+        run: |
+          $versionOutput = & .\dist\xiorbot.exe --version
+          Write-Host $versionOutput
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Generate SHA256SUMS
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -Algorithm SHA256 .\dist\xiorbot.exe).Hash.ToLower()
+          "$hash  xiorbot.exe" | Out-File -Encoding ascii -NoNewline .\dist\SHA256SUMS.txt
+
+      # Informational: opens the public Xior catalogue in the runner's Chrome, so it depends on
+      # their website being reachable and must not block a release.
+      - name: Try the executable with Chrome
+        continue-on-error: true
+        timeout-minutes: 5
+        run: .\dist\xiorbot.exe locations --country Netherlands --city Eindhoven
+
+      - name: Upload release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: |
+            dist/xiorbot.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  # Separate job: only this one may write to the repository, and it runs no third-party packages.
+  release:
+    name: Publish GitHub Release
+    needs: build-windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: release-files
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          prerelease: true # remove once the bot leaves beta
+          generate_release_notes: true
+          files: release-files/*

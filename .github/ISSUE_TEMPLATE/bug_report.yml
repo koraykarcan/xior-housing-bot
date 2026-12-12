@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a bug or unexpected behavior in xiorbot
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do **not** paste your Telegram bot token, Xior email, or Xior password.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the issue and what you expected to happen.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: xiorbot version
+      placeholder: "e.g. 0.9.0b1 (from `xiorbot --version`)"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, Python, and Chrome version
+      placeholder: "e.g. Windows 11, Python 3.13, Google Chrome 135"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output (redacted)
+      description: Paste any error messages with personal details removed.
+      render: text
